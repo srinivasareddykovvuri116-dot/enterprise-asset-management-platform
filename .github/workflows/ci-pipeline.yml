@@ -1,4 +1,4 @@
-name: Java Spring Boot CI/CD Pipeline
+name: Asset Management CI/CD Pipeline
 
 on:
   push:
@@ -10,18 +10,17 @@ jobs:
   build-test-and-dockerize:
     runs-on: ubuntu-latest
 
-    # Spins up a temporary PostgreSQL database for your integration tests
     services:
       postgres:
         image: postgres:15
         env:
-          POSTGRES_DB: wallet_test_db
+          POSTGRES_DB: asset_management_test
           POSTGRES_USER: postgres
           POSTGRES_PASSWORD: password
         ports:
           - 5432:5432
         options: >-
-          --health-cmd pg_isready
+          --health-cmd "pg_isready -U postgres -d asset_management_test"
           --health-interval 10s
           --health-timeout 5s
           --health-retries 5
@@ -33,19 +32,17 @@ jobs:
       - name: Set up JDK 17
         uses: actions/setup-java@v4
         with:
-          java-version: '17' # Change to '21' if your pom.xml uses Java 21
+          java-version: '17'
           distribution: 'temurin'
           cache: 'maven'
 
       - name: Run Unit, Integration & Concurrency Tests
         env:
-          SPRING_DATASOURCE_URL: jdbc:postgresql://localhost:5432/wallet_test_db
-          SPRING_DATASOURCE_USERNAME: postgres
-          SPRING_DATASOURCE_PASSWORD: password
-        run: mvn clean test
+          DB_PASSWORD: password
+        run: ./mvnw clean test
 
       - name: Build JAR Package
-        run: mvn package -DskipTests
+        run: ./mvnw package -DskipTests
 
       - name: Verify Docker Image Build
-        run: docker build -t secure-wallet-service:latest .
+        run: docker build -t asset-management-platform:latest .
