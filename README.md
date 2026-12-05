@@ -4,11 +4,11 @@ A full-stack financial wallet application built with **Spring Boot, React, and P
 
 The platform supports secure user authentication, wallet management, peer-to-peer transfers, transaction history, financial analytics, administrative controls, and audit logging.
 
----
-
 ## Architecture
 
+### Application Architecture
 
+```text
 React + Vite
      |
      | REST API / JSON
@@ -18,13 +18,53 @@ Spring Boot
      | JPA / Hibernate
      v
 PostgreSQL
+```
 
+The application follows a **modular monolith architecture**. The backend is containerized using Docker, while the frontend and backend are deployed independently.
 
-The application is implemented as a **modular monolith** and containerized using **Docker Compose**.
+### Production Deployment Architecture
+
+```text
+             Users
+               |
+               v
+       React Frontend
+           Vercel
+               |
+               | HTTPS / REST API
+               v
+       Spring Boot Backend
+             Render
+               |
+               | JDBC / SSL
+               v
+        Neon PostgreSQL
+```
 
 ### Architecture Diagram
 
 ![Secure Micro-Finance & Wallet Platform Architecture](docs/architecture.png)
+
+---
+
+## Live Deployment
+
+| Component | Platform | Status |
+|---|---|---|
+| Frontend | Vercel | Deployment pending |
+| Backend API | Render | Live |
+| Database | Neon PostgreSQL | Connected |
+| Containerization | Docker | Configured |
+
+**Backend URL:**  
+https://secure-micro-finance-wallet.onrender.com
+
+**Frontend URL:**  
+_To be added after Vercel deployment._
+
+The backend has been deployed successfully and verified with live registration, login, JWT authentication, and protected wallet API requests.
+
+> Note: The Render free instance may spin down after inactivity. The first request after an idle period can take longer while the service starts.
 
 ---
 
@@ -104,27 +144,27 @@ Important activities are recorded in an audit log, including:
 
 ### Login
 
-![Login](docs/screenshots/login.png)
+![Login](docs/login.png)
 
 ### Dashboard & Analytics
 
-![Dashboard](docs/screenshots/dashboard.png)
+![Dashboard](docs/dashboard.png)
 
 ### Wallet Management
 
-![Wallet](docs/screenshots/wallet.png)
+![Wallet](docs/wallet.png)
 
 ### Peer-to-Peer Transfer
 
-![Transfer](docs/screenshots/transfer.png)
+![Transfer](docs/transfer.png)
 
 ### Transaction History
 
-![Transaction History](docs/screenshots/transactions.png)
+![Transaction History](docs/transactions.png)
 
 ### Admin Dashboard
 
-![Admin Dashboard](docs/screenshots/admin.png)
+![Admin Dashboard](docs/admin.png)
 
 ---
 
@@ -156,12 +196,15 @@ Important activities are recorded in an audit log, including:
 - Recharts
 - ESLint
 
-### DevOps
+### Database & Deployment
 
+- PostgreSQL
+- Neon PostgreSQL
 - Docker
 - Docker Compose
 - Nginx
-- PostgreSQL Docker image
+- Render
+- Vercel
 
 ---
 
@@ -180,6 +223,7 @@ The application follows several security practices:
 - Database transactions protect multi-step financial operations
 - Environment variables are used for database credentials and JWT secrets
 - Secrets are intentionally excluded from version control
+- CORS is configured to allow trusted frontend origins
 
 ---
 
@@ -221,23 +265,23 @@ The backend test suite includes:
 - Wallet concurrency tests
 - Authentication integration tests
 
-### Latest Verified Backend Result
+### Latest Verified Backend Test Result
 
-
+```text
 Tests run: 106
 Failures: 0
 Errors: 0
 Skipped: 0
 
 BUILD SUCCESS
+```
 
+The frontend was also verified using:
 
-The frontend was also verified with:
-
-bash
+```bash
 npm run lint
 npm run build
-
+```
 
 Both completed successfully.
 
@@ -245,7 +289,7 @@ Both completed successfully.
 
 ## Project Structure
 
-
+```text
 secure-micro-finance-wallet/
 │
 ├── src/
@@ -278,11 +322,15 @@ secure-micro-finance-wallet/
 │   ├── nginx.conf
 │   └── package.json
 │
+├── docs/
+│   ├── architecture.png
+│   └── screenshots/
+│
 ├── Dockerfile
 ├── docker-compose.yml
 ├── pom.xml
 └── README.md
-
+```
 
 ---
 
@@ -290,18 +338,18 @@ secure-micro-finance-wallet/
 
 Create a `.env` file in the project root:
 
-env
+```env
 DB_PASSWORD=your_database_password
 JWT_SECRET=your_long_random_jwt_secret
+```
 
+**Never commit this file to version control.**
 
-**Do not commit this file.**
+Build and start the application:
 
-Build and start the complete application:
-
-bash
+```bash
 docker compose up --build
-
+```
 
 The application will be available at:
 
@@ -310,17 +358,17 @@ The application will be available at:
 
 ### Stop the Application
 
-bash
+```bash
 docker compose down
-
+```
 
 ### Stop and Remove PostgreSQL Data
 
-bash
+```bash
 docker compose down -v
+```
 
-
-> `docker compose down -v` deletes the Dockerized PostgreSQL data volume.
+> Warning: `docker compose down -v` deletes the Dockerized PostgreSQL data volume.
 
 ---
 
@@ -332,30 +380,57 @@ Configure PostgreSQL and provide the required environment variables.
 
 #### Windows PowerShell
 
-powershell
+```powershell
 $env:DB_PASSWORD="your_database_password"
 $env:JWT_SECRET="your_long_random_jwt_secret"
+```
 
+Run the Spring Boot application:
 
-Then run:
-
-powershell
-.\mvnw spring-boot:run
-
+```powershell
+mvnw spring-boot:run
+```
 
 ### Frontend
 
-bash
+```bash
 cd frontend
 npm install
 npm run dev
+```
 
+The Vite development server runs at:
 
-The Vite development server runs on:
+`http://localhost:5173`
 
+---
 
-http://localhost:5173
+## Production Environment Configuration
 
+The backend uses environment variables to configure database access, authentication secrets, server ports, and CORS.
+
+| Variable | Purpose |
+|---|---|
+| `SPRING_DATASOURCE_URL` | PostgreSQL JDBC connection URL |
+| `SPRING_DATASOURCE_USERNAME` | Database username |
+| `DB_PASSWORD` | Database password |
+| `JWT_SECRET` | JWT signing secret |
+| `PORT` | Server port provided by the hosting platform |
+| `CORS_ALLOWED_ORIGIN` | Trusted frontend origin |
+
+The backend defaults to `http://localhost:5173` for local frontend development.
+
+For production, configure `CORS_ALLOWED_ORIGIN` with the exact deployed frontend origin.
+
+The frontend uses:
+
+```env
+VITE_API_URL=https://secure-micro-finance-wallet.onrender.com/api
+```
+
+The frontend API client uses this variable to communicate with the deployed backend.
+
+Never expose database credentials or JWT signing secrets in frontend environment variables.
 
 ---
 
@@ -420,7 +495,6 @@ Potential future versions could introduce:
 - External payment integration
 - Notification services
 - More advanced observability
-- Cloud deployment
 - CI/CD automation
 
 These features are intentionally outside the current **V1 implementation**.
@@ -440,6 +514,7 @@ This project was designed to demonstrate practical backend and full-stack engine
 - Automated testing
 - React application development
 - Containerization
+- Cloud deployment
 - Production-oriented application structure
 
 ---
