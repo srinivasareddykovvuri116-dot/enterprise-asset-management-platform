@@ -226,7 +226,7 @@ PostgreSQL is used as the primary database.
 
 Main entities include:
 
-
+---
 Organization
     │
     ├── Users
@@ -241,7 +241,7 @@ Organization
     │
     └── Audit Logs
 
-
+---
 Flyway manages database migrations.
 
 Current migrations include:
