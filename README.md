@@ -4,11 +4,11 @@ A full-stack financial wallet application built with **Spring Boot, React, and P
 
 The platform supports secure user authentication, wallet management, peer-to-peer transfers, transaction history, financial analytics, administrative controls, and audit logging.
 
+---
+
 ## Architecture
 
-### Application Architecture
 
-```text
 React + Vite
      |
      | REST API / JSON
@@ -18,53 +18,13 @@ Spring Boot
      | JPA / Hibernate
      v
 PostgreSQL
-```
 
-The application follows a **modular monolith architecture**. The backend is containerized using Docker, while the frontend and backend are deployed independently.
 
-### Production Deployment Architecture
-
-```text
-             Users
-               |
-               v
-       React Frontend
-           Vercel
-               |
-               | HTTPS / REST API
-               v
-       Spring Boot Backend
-             Render
-               |
-               | JDBC / SSL
-               v
-        Neon PostgreSQL
-```
+The application is implemented as a **modular monolith** and containerized using **Docker Compose**.
 
 ### Architecture Diagram
 
 ![Secure Micro-Finance & Wallet Platform Architecture](docs/architecture.png)
-
----
-
-## Live Deployment
-
-| Component | Platform | Status |
-|---|---|---|
-| Frontend | Vercel | Deployment pending |
-| Backend API | Render | Live |
-| Database | Neon PostgreSQL | Connected |
-| Containerization | Docker | Configured |
-
-**Backend URL:**  
-https://secure-micro-finance-wallet.onrender.com
-
-**Frontend URL:**  
-_To be added after Vercel deployment._
-
-The backend has been deployed successfully and verified with live registration, login, JWT authentication, and protected wallet API requests.
-
-> Note: The Render free instance may spin down after inactivity. The first request after an idle period can take longer while the service starts.
 
 ---
 
@@ -196,15 +156,12 @@ Important activities are recorded in an audit log, including:
 - Recharts
 - ESLint
 
-### Database & Deployment
+### DevOps
 
-- PostgreSQL
-- Neon PostgreSQL
 - Docker
 - Docker Compose
 - Nginx
-- Render
-- Vercel
+- PostgreSQL Docker image
 
 ---
 
@@ -223,7 +180,6 @@ The application follows several security practices:
 - Database transactions protect multi-step financial operations
 - Environment variables are used for database credentials and JWT secrets
 - Secrets are intentionally excluded from version control
-- CORS is configured to allow trusted frontend origins
 
 ---
 
@@ -265,23 +221,23 @@ The backend test suite includes:
 - Wallet concurrency tests
 - Authentication integration tests
 
-### Latest Verified Backend Test Result
+### Latest Verified Backend Result
 
-```text
+
 Tests run: 106
 Failures: 0
 Errors: 0
 Skipped: 0
 
 BUILD SUCCESS
-```
 
-The frontend was also verified using:
 
-```bash
+The frontend was also verified with:
+
+bash
 npm run lint
 npm run build
-```
+
 
 Both completed successfully.
 
@@ -289,7 +245,7 @@ Both completed successfully.
 
 ## Project Structure
 
-```text
+
 secure-micro-finance-wallet/
 │
 ├── src/
@@ -322,15 +278,11 @@ secure-micro-finance-wallet/
 │   ├── nginx.conf
 │   └── package.json
 │
-├── docs/
-│   ├── architecture.png
-│   └── screenshots/
-│
 ├── Dockerfile
 ├── docker-compose.yml
 ├── pom.xml
 └── README.md
-```
+
 
 ---
 
@@ -338,18 +290,18 @@ secure-micro-finance-wallet/
 
 Create a `.env` file in the project root:
 
-```env
+env
 DB_PASSWORD=your_database_password
 JWT_SECRET=your_long_random_jwt_secret
-```
 
-**Never commit this file to version control.**
 
-Build and start the application:
+**Do not commit this file.**
 
-```bash
+Build and start the complete application:
+
+bash
 docker compose up --build
-```
+
 
 The application will be available at:
 
@@ -358,17 +310,17 @@ The application will be available at:
 
 ### Stop the Application
 
-```bash
+bash
 docker compose down
-```
+
 
 ### Stop and Remove PostgreSQL Data
 
-```bash
+bash
 docker compose down -v
-```
 
-> Warning: `docker compose down -v` deletes the Dockerized PostgreSQL data volume.
+
+> `docker compose down -v` deletes the Dockerized PostgreSQL data volume.
 
 ---
 
@@ -380,57 +332,30 @@ Configure PostgreSQL and provide the required environment variables.
 
 #### Windows PowerShell
 
-```powershell
+powershell
 $env:DB_PASSWORD="your_database_password"
 $env:JWT_SECRET="your_long_random_jwt_secret"
-```
 
-Run the Spring Boot application:
 
-```powershell
-mvnw spring-boot:run
-```
+Then run:
+
+powershell
+.\mvnw spring-boot:run
+
 
 ### Frontend
 
-```bash
+bash
 cd frontend
 npm install
 npm run dev
-```
 
-The Vite development server runs at:
 
-`http://localhost:5173`
+The Vite development server runs on:
 
----
 
-## Production Environment Configuration
+http://localhost:5173
 
-The backend uses environment variables to configure database access, authentication secrets, server ports, and CORS.
-
-| Variable | Purpose |
-|---|---|
-| `SPRING_DATASOURCE_URL` | PostgreSQL JDBC connection URL |
-| `SPRING_DATASOURCE_USERNAME` | Database username |
-| `DB_PASSWORD` | Database password |
-| `JWT_SECRET` | JWT signing secret |
-| `PORT` | Server port provided by the hosting platform |
-| `CORS_ALLOWED_ORIGIN` | Trusted frontend origin |
-
-The backend defaults to `http://localhost:5173` for local frontend development.
-
-For production, configure `CORS_ALLOWED_ORIGIN` with the exact deployed frontend origin.
-
-The frontend uses:
-
-```env
-VITE_API_URL=https://secure-micro-finance-wallet.onrender.com/api
-```
-
-The frontend API client uses this variable to communicate with the deployed backend.
-
-Never expose database credentials or JWT signing secrets in frontend environment variables.
 
 ---
 
@@ -495,6 +420,7 @@ Potential future versions could introduce:
 - External payment integration
 - Notification services
 - More advanced observability
+- Cloud deployment
 - CI/CD automation
 
 These features are intentionally outside the current **V1 implementation**.
@@ -514,7 +440,6 @@ This project was designed to demonstrate practical backend and full-stack engine
 - Automated testing
 - React application development
 - Containerization
-- Cloud deployment
 - Production-oriented application structure
 
 ---
